@@ -70,11 +70,12 @@
     return Date.UTC(year, 0, 1) - MSK;
   }
 
-  var forcedNow = null;
-  var clockOffset = 0; // поправка по времени сервера
+  var forcedNow = null;   // начальная точка из ?at=
+  var forcedAt = null;    // момент загрузки страницы
+  var clockOffset = 0;    // поправка по времени сервера
 
   function nowMs() {
-    if (forcedNow !== null) return forcedNow;
+    if (forcedNow !== null) return forcedNow + (Date.now() - forcedAt);
     return Date.now() + clockOffset;
   }
 
@@ -244,7 +245,10 @@
     var at = param("at");
     if (at) {
       var t = Date.parse(at);
-      if (!isNaN(t)) forcedNow = t;
+      if (!isNaN(t)) {
+        forcedNow = t;
+        forcedAt = Date.now();
+      }
     }
 
     if (param("overlay") === "1") {
@@ -260,6 +264,9 @@
     if (forcedNow === null) {
       setInterval(render, 250);
       setInterval(syncClock, 10 * 60 * 1000);
+    } else {
+      // демо-режим ?at=: время идёт от заданной точки
+      setInterval(render, 250);
     }
 
     window.onresize = function () {
