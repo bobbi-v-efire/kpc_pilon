@@ -189,6 +189,7 @@ body.overlay .hero::before {
 
 .num {
   display: inline-block;
+  padding: 0 0.06em;
   font-weight: 600;
   line-height: 0.86;
   font-variant-numeric: tabular-nums;
@@ -239,6 +240,7 @@ body.overlay .hero::before {
   font-weight: 500;
   line-height: 1;
   letter-spacing: 0.02em;
+  padding: 0 0.03em;
   background: linear-gradient(180deg, #ffffff 0%, #dfe9ff 100%);
   -webkit-background-clip: text;
   background-clip: text;
@@ -340,6 +342,7 @@ body.is-greet .greet { display: flex; }
   font-size: 15vh;
   line-height: 0.92;
   letter-spacing: 0.02em;
+  padding: 0.02em 0.05em;
   background: linear-gradient(178deg, var(--gold-hi) 0%, var(--gold) 36%, var(--gold-deep) 78%, #b97a08 100%);
   -webkit-background-clip: text;
   background-clip: text;
