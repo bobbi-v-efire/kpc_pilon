@@ -21,8 +21,13 @@
   --pad-x: 7vw;
 
   /* границы зоны, свободной от декораций на видео */
-  --safe-top: 17.2vh;
+  --safe-top: 17.6vh;
   --safe-bottom: 42vh;
+  /* единый шаг между всеми блоками текста */
+  --gap: 1.65vh;
+  --gap-kicker-num: 0.9vh;   /* компенсация оптических отступов шрифта */
+  --gap-num-unit: 0.82vh;
+  --gap-unit-clock: 1.14vh;
 }
 
 * { box-sizing: border-box; }
@@ -164,10 +169,10 @@ body.overlay .hero::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   width: 100%;
   min-height: 0;
-  padding-top: 1.6vh;
+  padding-top: var(--gap-kicker-num);
 }
 
 .hero::before {
@@ -213,7 +218,7 @@ body.overlay .hero::before {
   color: var(--paper);
   text-shadow: 0 0.25vh 0.9vh rgba(0, 0, 0, 0.6);
   opacity: 0.95;
-  margin-top: 1.3vh;
+  margin-top: var(--gap-num-unit);
 }
 
 /* часы */
@@ -222,6 +227,7 @@ body.overlay .hero::before {
   display: flex;
   justify-content: center;
   width: 100%;
+  margin-top: var(--gap-unit-clock);
 }
 
 .clock-inner {
@@ -312,9 +318,9 @@ body[data-variant="2"].is-final .grp .l { font-size: 0.16em; }
   display: none;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2vh;
-  padding: var(--safe-top) var(--pad-x) var(--safe-bottom);
+  justify-content: flex-start;
+  gap: 0;
+  padding: 21.35vh var(--pad-x) 0;
   text-align: center;
   background:
     radial-gradient(80% 45% at 50% 40%, rgba(255, 176, 46, 0.10) 0%, rgba(0, 0, 0, 0) 72%),
@@ -324,6 +330,8 @@ body[data-variant="2"].is-final .grp .l { font-size: 0.16em; }
 body.is-greet .stage { visibility: hidden; }
 
 body.is-greet .greet { display: flex; }
+
+.greet .line + .line { margin-top: 2.2vh; }
 
 .greet .line {
   font-weight: 500;
@@ -344,7 +352,7 @@ body.is-greet .greet { display: flex; }
   line-height: 0.92;
   letter-spacing: 0.02em;
   padding: 0.07em 0.05em;
-  margin: -0.07em 0;
+  margin: 3.82vh 0 0;
   background: linear-gradient(178deg, var(--gold-hi) 0%, var(--gold) 36%, var(--gold-deep) 78%, #b97a08 100%);
   -webkit-background-clip: text;
   background-clip: text;
