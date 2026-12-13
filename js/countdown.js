@@ -4,9 +4,12 @@
    без стрелочных функций, шаблонов и URLSearchParams.
 
    Параметры:
-     ?at=2026-12-31T23:30:00%2B03:00  — «заморозить» время для проверки
+     ?video=1                         — включить фоновое видео
+                                        (по умолчанию только постер)
+     ?novideo=1                       — принудительно без видео
      ?overlay=1                       — прозрачный фон (слой поверх видео-окна)
-     ?novideo=1                       — без видео, только постер
+     ?at=2026-12-31T23:59:50%2B03:00  — стартовая точка для проверки,
+                                        время идёт дальше как обычно
    ============================================================ */
 (function () {
   "use strict";
@@ -14,6 +17,9 @@
   var MSK = 3 * 60 * 60 * 1000; // UTC+3
   var DAY = 24 * 60 * 60 * 1000;
   var MAX_SYNC_OFFSET = 7 * DAY; // защита от мусорного ответа
+
+  var RELOAD_WINDOW = 10 * 60 * 1000; // окно защиты от циклов перезагрузки
+  var RELOAD_LIMIT = 3;
 
   var body = document.body;
   var docEl = document.documentElement;
@@ -92,7 +98,7 @@
 
   /* ---------- сверка часов с сервером ----------
      Плеер может «уехать» по времени на минуты. Берём дату из заголовка
-     Date того же сервера, откуда загружена страница (Linux с NTP).
+     Date того же сервера, откуда загружена страница (GitHub или Linux с NTP).
      Если страница открыта как файл — молча остаёмся на своих часах. */
 
   function syncClock() {
@@ -118,6 +124,46 @@
       };
       xhr.send(null);
     } catch (e) { /* игнорируем */ }
+  }
+
+  /* ---------- самовосстановление ----------
+     Если страница «зависла» (таймеры стоят, видео встало, WebView спал),
+     перезагружаемся. Защита от циклов: не больше RELOAD_LIMIT раз
+     за RELOAD_WINDOW. Раз в сутки в 04:00 МСК — плановая перезагрузка. */
+
+  function safeReload(reason) {
+    try {
+      var raw = localStorage.getItem("cdReload");
+      var stamp = raw ? JSON.parse(raw) : [];
+      var now = Date.now();
+      var kept = [];
+      for (var i = 0; i < stamp.length; i++) {
+        if (now - stamp[i] < RELOAD_WINDOW) kept.push(stamp[i]);
+      }
+      if (kept.length >= RELOAD_LIMIT) return false;
+      kept.push(now);
+      localStorage.setItem("cdReload", JSON.stringify(kept));
+    } catch (e) { /* localStorage может быть недоступен — просто грузимся */ }
+
+    try { location.reload(); } catch (e) {}
+    return true;
+  }
+
+  var lastTick = Date.now();
+
+  function watchdog() {
+    if (document.hidden) return;
+    if (Date.now() - lastTick > 60000) safeReload("stall");
+  }
+
+  function scheduleDailyReload() {
+    var now = Date.now();
+    var msk = new Date(now + MSK);
+    var next = Date.UTC(
+      msk.getUTCFullYear(), msk.getUTCMonth(), msk.getUTCDate(), 4, 0, 0
+    ) - MSK;
+    if (next <= now) next += DAY;
+    setTimeout(function () { safeReload("daily"); }, next - now);
   }
 
   /* ---------- подгонка размера текста под ширину ---------- */
@@ -153,12 +199,12 @@
     var final = hasClass("is-final");
 
     if (variant === "2") {
-      fit(elDays, final ? 34 * vh : 27.5 * vh);
+      fit(elDays, final ? 34 * vh : 26 * vh);
     } else {
-      fit(elDays, 22 * vh);
+      fit(elDays, 21 * vh);
     }
 
-    var clockMax = variant === "2" ? (final ? 22 * vh : 6.8 * vh) : 7.8 * vh;
+    var clockMax = variant === "2" ? (final ? 22 * vh : 6.8 * vh) : 7.4 * vh;
     fit(clockInner, clockMax);
   }
 
@@ -167,6 +213,8 @@
   var lastDaysLen = -1;
 
   function render() {
+    lastTick = Date.now();
+
     var now = nowMs();
     var st = resolveState(now);
 
@@ -204,16 +252,20 @@
     }
   }
 
-  /* ---------- фон-видео ---------- */
+  /* ---------- фон-видео (по умолчанию выключено) ---------- */
 
   function initVideo() {
     var video = document.getElementById("bgv");
     if (!video) return;
 
-    if (param("novideo") === "1") {
+    var wanted = param("video") === "1" && param("novideo") !== "1";
+    if (!wanted) {
       if (video.parentNode) video.parentNode.removeChild(video);
       return;
     }
+
+    video.src = "media/bg-web.mp4";
+    try { video.load(); } catch (e) {}
 
     function ready() { addClass("video-ready"); }
     if (video.readyState >= 2) ready();
@@ -231,12 +283,21 @@
 
     tryPlay();
 
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries++;
+    var lastTime = -1;
+    var stalled = 0;
+
+    setInterval(function () {
       if (video.paused) tryPlay();
-      if (!video.paused || tries > 120) clearInterval(timer);
-    }, 3000);
+
+      // видео «крутится», но время не двигается — поток сломался
+      if (video.currentTime !== lastTime) {
+        lastTime = video.currentTime;
+        stalled = 0;
+      } else {
+        stalled++;
+        if (stalled >= 18) safeReload("video"); // ~90 секунд
+      }
+    }, 5000);
   }
 
   /* ---------- старт ---------- */
@@ -261,12 +322,12 @@
     fitAll(true);
     syncClock();
 
+    setInterval(render, 250);
+    setInterval(watchdog, 15000);
+
     if (forcedNow === null) {
-      setInterval(render, 250);
       setInterval(syncClock, 10 * 60 * 1000);
-    } else {
-      // демо-режим ?at=: время идёт от заданной точки
-      setInterval(render, 250);
+      scheduleDailyReload();
     }
 
     window.onresize = function () {

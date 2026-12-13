@@ -21,13 +21,12 @@
   --pad-x: 7vw;
 
   /* границы зоны, свободной от декораций на видео */
-  --safe-top: 17.6vh;
+  --safe-top: 17.51vh;
   --safe-bottom: 42vh;
-  /* единый шаг между всеми блоками текста */
-  --gap: 1.65vh;
-  --gap-kicker-num: 0.9vh;   /* компенсация оптических отступов шрифта */
-  --gap-num-unit: 0.82vh;
-  --gap-unit-clock: 1.14vh;
+  /* единый шаг между блоками текста (оптика шрифта учтена) */
+  --gap-kicker-num: 0.97vh;
+  --gap-num-unit: 0.65vh;
+  --gap-unit-clock: 1.21vh;
 }
 
 * { box-sizing: border-box; }
@@ -139,7 +138,7 @@ body.overlay .hero::before {
 
 .kicker .txt {
   font-weight: 500;
-  font-size: 3.4vh;
+  font-size: 3.7vh;
   line-height: 1;
   letter-spacing: 0.2em;
   text-indent: 0.2em;
@@ -210,7 +209,7 @@ body.overlay .hero::before {
 
 .unit {
   font-weight: 400;
-  font-size: 4.6vh;
+  font-size: 5.4vh;
   line-height: 1;
   letter-spacing: 0.34em;
   text-indent: 0.34em;
@@ -257,7 +256,7 @@ body.overlay .hero::before {
 
 .grp .l {
   font-weight: 400;
-  font-size: 0.2em;
+  font-size: 0.26em;
   line-height: 1;
   letter-spacing: 0.24em;
   text-indent: 0.24em;
@@ -286,14 +285,18 @@ body.overlay .hero::before {
 
 body[data-variant="2"]:not(.is-final) .kicker { display: none; }
 
+body[data-variant="2"] .stage { padding-top: 16.95vh; }
+
 body[data-variant="2"] .hero { padding-top: 0; }
 
 body[data-variant="2"] .unit {
   font-size: 6vh;
   letter-spacing: 0.36em;
   text-indent: 0.36em;
-  margin-top: 1.6vh;
+  margin-top: 1.05vh;
 }
+
+body[data-variant="2"] .clock { margin-top: 1.61vh; }
 
 body[data-variant="2"] .grp .l { font-size: 0.24em; }
 
