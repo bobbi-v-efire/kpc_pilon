@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка браузера плеера</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #08101c; color: #fff;
+    font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+  .wrap { height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 4vh 6vw; box-sizing: border-box; }
+  .title { font-size: 8vh; font-weight: bold; color: #ffd24a; line-height: 1; }
+  .ru { font-size: 6vh; margin-top: 3vh; letter-spacing: 0.06em; }
+  .clock { font-size: 12vh; font-variant-numeric: tabular-nums; margin-top: 2vh; }
+  .info { font-size: 2.6vh; color: #9fb0c8; margin-top: 3vh; line-height: 1.5; }
+  .ok { color: #6fdc8c; }
+  .bad { color: #ff7b7b; }
+  .bars { display: flex; margin-top: 3vh; }
+  .bars i { width: 10vw; height: 3vh; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">ПРОВЕРКА</div>
+  <div class="ru">Съешь ещё этих мягких французских булок — 2027</div>
+  <div class="clock" id="clock">--:--:--</div>
+  <div class="info" id="info">…</div>
+  <div class="bars">
+    <i style="background:#fff"></i><i style="background:#ff0"></i><i style="background:#0ff"></i>
+    <i style="background:#0f0"></i><i style="background:#f0f"></i><i style="background:#f00"></i><i style="background:#00f"></i>
+  </div>
+</div>
+<script>
+  var el = document.getElementById("clock");
+  var info = document.getElementById("info");
+  var v = document.createElement("video");
+  var canVideo = !!(v.canPlayType && v.canPlayType('video/mp4; codecs="avc1.42E01E"'));
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tick() {
+    var d = new Date();
+    el.innerHTML = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+  }
+  tick(); setInterval(tick, 500);
+
+  info.innerHTML =
+    "Размер страницы: " + window.innerWidth + "×" + window.innerHeight + "<br>" +
+    "Видео MP4/H.264: <span class='" + (canVideo ? "ok" : "bad") + "'>" +
+      (canVideo ? "поддерживается" : "НЕ поддерживается") + "</span><br>" +
+    navigator.userAgent;
+
+  document.body.style.backgroundColor = "#08101c"; // видно, что CSS применяется
+</script>
+</body>
+</html>
