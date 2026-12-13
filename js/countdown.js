@@ -4,9 +4,8 @@
    без стрелочных функций, шаблонов и URLSearchParams.
 
    Параметры:
-     ?video=1                         — включить фоновое видео
-                                        (по умолчанию только постер)
-     ?novideo=1                       — принудительно без видео
+     ?novideo=1                       — выключить видео (только постер)
+     ?video=1                         — оставить видео (по умолчанию включено)
      ?overlay=1                       — прозрачный фон (слой поверх видео-окна)
      ?at=2026-12-31T23:59:50%2B03:00  — стартовая точка для проверки,
                                         время идёт дальше как обычно
@@ -252,13 +251,13 @@
     }
   }
 
-  /* ---------- фон-видео (по умолчанию выключено) ---------- */
+  /* ---------- фон-видео (включено по умолчанию) ---------- */
 
   function initVideo() {
     var video = document.getElementById("bgv");
     if (!video) return;
 
-    var wanted = param("video") === "1" && param("novideo") !== "1";
+    var wanted = param("novideo") !== "1";
     if (!wanted) {
       if (video.parentNode) video.parentNode.removeChild(video);
       return;
